@@ -2,6 +2,7 @@
 
 import torch
 import torchaudio
+import soundfile as sf
 from pathlib import Path
 from typing import Dict, Tuple
 import subprocess
@@ -169,8 +170,12 @@ class AudioSeparator:
         # Sum all stems
         mixed = torch.stack(stems).sum(dim=0)
 
-        # Save
-        torchaudio.save(output_path, mixed, sr)
+        # Save using soundfile to avoid torchcodec dependency
+        # Convert from torch tensor to numpy and transpose if needed
+        mixed_np = mixed.numpy()
+        if mixed_np.ndim > 1:
+            mixed_np = mixed_np.T  # soundfile expects (samples, channels)
+        sf.write(output_path, mixed_np, sr)
 
 
 def test_separator():

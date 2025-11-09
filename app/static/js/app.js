@@ -111,12 +111,17 @@ async function handleReferenceUpload(file) {
         return;
     }
 
+    // Check if vocal separation is requested
+    const separateVocals = document.getElementById('separateVocalsCheck').checked;
+
     // Show loading
-    showLoading('Uploading reference voice...');
+    const loadingMsg = separateVocals ? 'Uploading and separating vocals...' : 'Uploading reference voice...';
+    showLoading(loadingMsg);
 
     try {
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('separate_vocals', separateVocals);
 
         const response = await fetch('/api/upload-reference', {
             method: 'POST',
@@ -131,7 +136,11 @@ async function handleReferenceUpload(file) {
         referenceFile = data;
 
         // Update UI
-        document.getElementById('referenceFileName').textContent = file.name;
+        let fileName = file.name;
+        if (data.vocals_separated) {
+            fileName += ' (vocals extracted)';
+        }
+        document.getElementById('referenceFileName').textContent = fileName;
         document.getElementById('referenceFileSize').textContent = formatFileSize(data.size);
         document.getElementById('referenceFileDuration').textContent = formatDuration(data.duration);
         document.getElementById('referenceInfo').style.display = 'flex';

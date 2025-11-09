@@ -109,8 +109,17 @@ async def upload_song(file: UploadFile = File(...)):
 
 
 @router.post("/upload-reference")
-async def upload_reference(file: UploadFile = File(...)):
-    """Upload a reference voice file."""
+async def upload_reference(
+    file: UploadFile = File(...),
+    separate_vocals: bool = Form(False)
+):
+    """
+    Upload a reference voice file.
+
+    Args:
+        file: Audio file to upload
+        separate_vocals: If True, automatically separate vocals from music (useful for song references)
+    """
     try:
         # Validate file type
         allowed_extensions = ['.mp3', '.wav', '.flac', '.ogg', '.m4a']
@@ -135,12 +144,40 @@ async def upload_reference(file: UploadFile = File(...)):
         # Get duration
         duration = get_audio_duration(str(upload_path))
 
+        final_path = str(upload_path)
+        separated = False
+
+        # If separation is requested, extract vocals only
+        if separate_vocals:
+            try:
+                sep, _, _ = get_models()
+
+                # Separate vocals from the reference audio
+                sep_output_dir = Path("uploads") / f"separated_{file_id}"
+                sep_output_dir.mkdir(parents=True, exist_ok=True)
+
+                separated_files = await asyncio.to_thread(
+                    sep.separate,
+                    str(upload_path),
+                    str(sep_output_dir)
+                )
+
+                # Use the vocals-only file as the reference
+                final_path = separated_files['vocals']
+                separated = True
+
+            except Exception as e:
+                print(f"Warning: Could not separate vocals from reference: {e}")
+                # Continue with the original file if separation fails
+
         return {
             "file_id": file_id,
             "filename": file.filename,
             "size": len(content),
             "duration": duration,
-            "path": str(upload_path)
+            "path": final_path,
+            "vocals_separated": separated,
+            "original_path": str(upload_path) if separated else None
         }
 
     except Exception as e:
