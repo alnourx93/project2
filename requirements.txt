@@ -1,0 +1,26 @@
+# Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+aiofiles==23.2.1
+
+# Audio Processing
+demucs==4.0.1
+torch>=2.0.0
+torchaudio>=2.0.0
+librosa==0.10.1
+soundfile==0.12.1
+pydub==0.25.1
+numpy==1.24.3
+scipy==1.11.4
+
+# Voice Conversion (RVC dependencies)
+faiss-cpu==1.7.4
+praat-parselmouth==0.4.3
+pyworld==0.3.4
+resampy==0.4.2
+scikit-learn==1.3.2
+
+# Utilities
+python-dotenv==1.0.0
+requests==2.31.0

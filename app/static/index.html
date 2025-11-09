@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Cloning Studio - AI Voice Replacement</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>🎵 Voice Cloning Studio</h1>
+                <p>AI-Powered Singer Voice Replacement</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <div class="card-header">
+                        <h2>📀 Step 1: Upload Your Song</h2>
+                        <p>Upload the song you want to modify</p>
+                    </div>
+                    <div class="upload-area" id="songUploadArea">
+                        <input type="file" id="songInput" accept=".mp3,.wav,.flac,.ogg,.m4a" hidden>
+                        <label for="songInput" class="upload-label">
+                            <div class="upload-icon">🎵</div>
+                            <div class="upload-text">
+                                <strong>Click to upload</strong> or drag and drop
+                                <br>
+                                <small>Supported: MP3, WAV, FLAC, OGG, M4A</small>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="file-info" id="songInfo" style="display: none;">
+                        <div class="file-details">
+                            <span class="file-name" id="songFileName"></span>
+                            <span class="file-size" id="songFileSize"></span>
+                            <span class="file-duration" id="songFileDuration"></span>
+                        </div>
+                        <button class="btn-remove" onclick="removeSong()">✕</button>
+                    </div>
+                </div>
+
+                <div class="upload-card">
+                    <div class="card-header">
+                        <h2>🎤 Step 2: Upload Reference Voice</h2>
+                        <p>Upload a sample of the voice you want to clone</p>
+                    </div>
+                    <div class="upload-area" id="referenceUploadArea">
+                        <input type="file" id="referenceInput" accept=".mp3,.wav,.flac,.ogg,.m4a" hidden>
+                        <label for="referenceInput" class="upload-label">
+                            <div class="upload-icon">🎤</div>
+                            <div class="upload-text">
+                                <strong>Click to upload</strong> or drag and drop
+                                <br>
+                                <small>A clear voice sample (10-30 seconds recommended)</small>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="file-info" id="referenceInfo" style="display: none;">
+                        <div class="file-details">
+                            <span class="file-name" id="referenceFileName"></span>
+                            <span class="file-size" id="referenceFileSize"></span>
+                            <span class="file-duration" id="referenceFileDuration"></span>
+                        </div>
+                        <button class="btn-remove" onclick="removeReference()">✕</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="settings-section">
+                <div class="settings-card">
+                    <h3>⚙️ Advanced Settings</h3>
+
+                    <div class="setting-group">
+                        <label for="pitchShift">
+                            Pitch Shift (semitones)
+                            <span class="setting-value" id="pitchShiftValue">0</span>
+                        </label>
+                        <input type="range" id="pitchShift" min="-12" max="12" value="0" step="1">
+                        <small>Adjust if the reference voice is higher or lower pitched</small>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="vocalGain">
+                            Vocal Volume
+                            <span class="setting-value" id="vocalGainValue">100%</span>
+                        </label>
+                        <input type="range" id="vocalGain" min="0" max="200" value="100" step="5">
+                        <small>Adjust the volume of the converted vocals</small>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="instrumentalGain">
+                            Instrumental Volume
+                            <span class="setting-value" id="instrumentalGainValue">100%</span>
+                        </label>
+                        <input type="range" id="instrumentalGain" min="0" max="200" value="100" step="5">
+                        <small>Adjust the volume of the background music</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Process Button -->
+            <section class="action-section">
+                <button class="btn-process" id="processBtn" onclick="processAudio()" disabled>
+                    🚀 Start Voice Cloning
+                </button>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-card">
+                    <h3>Processing Your Audio...</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="progress-info">
+                        <p id="progressMessage">Initializing...</p>
+                        <p id="progressPercent">0%</p>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="step" id="step1">
+                            <div class="step-icon">1</div>
+                            <div class="step-text">Separating vocals</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-icon">2</div>
+                            <div class="step-text">Converting voice</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-icon">3</div>
+                            <div class="step-text">Mixing audio</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Result Section -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <div class="result-card">
+                    <div class="success-icon">✓</div>
+                    <h3>Voice Cloning Complete!</h3>
+                    <p>Your song with the cloned voice is ready to download</p>
+
+                    <audio controls id="resultAudio" class="audio-player">
+                        Your browser does not support the audio element.
+                    </audio>
+
+                    <div class="result-actions">
+                        <button class="btn-download" onclick="downloadResult()">
+                            📥 Download Result
+                        </button>
+                        <button class="btn-reset" onclick="resetApp()">
+                            🔄 Process Another Song
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-card">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Processing Error</h3>
+                    <p id="errorMessage">An error occurred during processing</p>
+                    <button class="btn-reset" onclick="resetApp()">Try Again</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                Powered by Demucs & RVC AI Models
+                <span class="separator">•</span>
+                <a href="/docs" target="_blank">API Documentation</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
